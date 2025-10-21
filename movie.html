@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <link rel="stylesheet" href="./src/output.css" />
+  </head>
+  <body>
+    <header></header>
+    <section class="container mx-auto p-[10px]">
+      <div class="p-[10px]" id="div_html"></div>
+    </section>
+    <section>
+      <form action="#" method="post">
+        <div>
+          <input type="number" name="qty" id="qty" min="0" max="10" />
+          <input type="hidden" name="movie" id="movie" />
+        </div>
+        <div>
+          <button type="submit">Shto ne shport</button>
+        </div>
+      </form>
+    </section>
+    <script type="module">
+      import { navbar } from "./Componente/navbar.js";
+      var koka = document.querySelector("header");
+      koka.innerHTML = navbar();
+      import axios from "./node_modules/axios/dist/esm/axios.min.js";
+      import { cart } from "./Componente/cart.js";
+      var url = window.location.href;
+      console.log(url);
+      var url_pars = url.split("?")[1];
+      const params = new URLSearchParams(url_pars);
+      if (params.has("id")) {
+        axios
+          .get(
+            `https://api.themoviedb.org/3/movie/${params.get(
+              "id"
+            )}?api_key=3e52e2f5350ae60de5e2fc58e818d2a0`
+          )
+          .then((respons) => {
+            const movie = respons.data;
+            document
+              .querySelector("input[type='hidden']")
+              .setAttribute("value", JSON.stringify(movie));
+            const div_html = document.getElementById("div_html");
+
+            div_html.innerHTML = cart(movie);
+          });
+        const forma = document.querySelector("form");
+        forma.addEventListener("submit", (event) => {
+          event.preventDefault();
+          var data = event.target.elements;
+          var qty = parseInt(data.qty.value);
+          var movie = JSON.parse(data.movie.value);
+
+          var cart = localStorage.getItem("cart");
+
+          if (cart !== null && cart.length > 0) {
+            cart = JSON.parse(cart);
+            const cart_exist = cart.filter((item) => item.id === movie.id);
+            if (cart_exist.length > 0) {
+              localStorage.setItem(
+                "cart",
+                JSON.stringify([
+                  ...cart.filter((item) => item.id != movie.id),
+                  { ...movie, qty: cart_exist[0].qty + qty },
+                ])
+              );
+            } else {
+              localStorage.setItem(
+                "cart",
+                JSON.stringify([...cart, { ...movie, qty: qty }])
+              );
+            }
+          } else {
+            localStorage.setItem(
+              "cart",
+              JSON.stringify([{ ...movie, qty: qty }])
+            );
+          }
+          alert("Filmi i juaj u regjistrua me sukses urime");
+          event.target.reset();
+          window.location.href = "http://127.0.0.1:5501/cart.html";
+        });
+      } else {
+        alert("Ky film nuk ekziston po ju kthejm ne faqen kryesoree");
+        window.location.href = "http://127.0.0.1:5501/index.html";
+      }
+    </script>
+  </body>
+</html>

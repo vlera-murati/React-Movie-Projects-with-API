@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Filmat</title>
+    <link rel="stylesheet" href="./src/output.css" />
+  </head>
+  <body>
+    <header></header>
+    <section class="container mx-auto grid grid-cols-3 p-[10px]">
+      <div class="container mx-auto boder border-2 border-gray-400 p-[10px]">
+        <input
+          class=""
+          type="text"
+          id="search"
+          name="search"
+          placeholder="Shkruje titullin e filmit ketu...."
+        />
+      </div>
+      <div></div>
+      <div class="justify-self-end grid grid-cols-3 p-[10px]">
+        <button data-type="mbrapa" class="leviz">>></button>
+        <p id="page" class="p-[10px]"></p>
+        <button data-type="para" class="leviz"><<</button>
+      </div>
+    </section>
+
+    <section class="container mx-auto">
+      <div
+        class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 p-[10px] gap-10"
+        id="html_div"
+      ></div>
+    </section>
+    <script type="module">
+      import { navbar } from "./Componente/navbar.js";
+      var koka = document.querySelector("header");
+      koka.innerHTML = navbar();
+      import axios from "./node_modules/axios/dist/esm/axios.min.js";
+      const api = `https://api.themoviedb.org/3/discover/movie?api_key=3e52e2f5350ae60de5e2fc58e818d2a0`;
+      let page = 1;
+      var page_div = document.getElementById("page");
+      page_div.innerHTML = page;
+      import { Movie } from "./Componente/movie.js";
+      const leviz = document.querySelectorAll(".leviz");
+      leviz.forEach((btn) =>
+        btn.addEventListener("click", (event) => {
+          event.preventDefault();
+          const value = event.target.getAttribute("data-type");
+          switch (value) {
+            case "mbrapa":
+              if (page > 0) {
+                page -= 1;
+              } else {
+                alert("Ti je ne faqen e pare");
+              }
+              break;
+            case "para":
+              page += 1;
+              break;
+            default:
+              alert("Keni ba dicka gabim ju lutem provoni perseri");
+              break;
+          }
+          page_div.innerHTML = page;
+
+          axios
+            .get(
+              `https://api.themoviedb.org/3/discover/movie?api_key=3e52e2f5350ae60de5e2fc58e818d2a0&page=${page}`
+            )
+            .then((respons) => {
+              const movie = respons.data.results;
+              const div_html = document.querySelector("#html_div");
+              let list_html = "";
+
+              for (var item of movie) {
+                list_html += Movie(item);
+              }
+              div_html.innerHTML = list_html;
+            });
+        })
+      );
+      const search = document.getElementById("search");
+      search.addEventListener("keyup", (event) => {
+        event.preventDefault();
+        var value = event.target.value;
+        switch (event.keyCode) {
+          case 13:
+            axios
+              .get(
+                `https://api.themoviedb.org/3/search/movie?api_key=3e52e2f5350ae60de5e2fc58e818d2a0&query=${value}`
+              )
+              .then((respons) => {
+                const movie = respons.data.results;
+                const div_html = document.querySelector("#html_div");
+                let list_html = "";
+
+                for (var item of movie) {
+                  list_html += Movie(item);
+                }
+                div_html.innerHTML = list_html;
+              });
+            break;
+        }
+      });
+      axios.get(api).then((respons) => {
+        const movie = respons.data.results;
+        const div_html = document.querySelector("#html_div");
+        let list_html = "";
+
+        for (var item of movie) {
+          list_html += Movie(item);
+        }
+        div_html.innerHTML = list_html;
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Karta</title>
+    <link rel="stylesheet" href="./src/output.css" />
+  </head>
+  <body>
+    <header></header>
+    <section>
+      <div class="div_html"></div>
+      <button class="hidden">CheckOut</button>
+    </section>
+    <script type="module">
+      import { navbar } from "./Componente/navbar.js";
+      var koka = document.querySelector("header");
+      koka.innerHTML = navbar();
+      var cart = localStorage.getItem("cart");
+
+      if (cart !== null && cart.length > 0) {
+        cart = JSON.parse(cart);
+        const div_html = document.querySelector(".div_html");
+        let list_html = `<table class="w-full">
+          <tr>
+            <th>Emri</th>
+            <th>Sasia</th>
+            <th>Cmimi</th>
+            <th>SubTotali</th>
+            </tr>
+          `;
+        for (var item of cart) {
+          list_html += `
+          <tr> 
+            <td class="border border-gray-400 px-4 py-3">${
+              item.original_title
+            }</td>
+            <td class="border border-gray-400 px-4 py-3">${item.qty}</td>
+            <td class="border border-gray-400 px-4 py-3">${item.vote_average.toFixed(
+              2
+            )}</td>
+            <td class="border border-gray-400 px-4 py-3">${(
+              item.vote_average * item.qty
+            ).toFixed(2)}</td>
+            
+
+
+
+            </tr>
+          `;
+          list_html += `<tr>
+            <td class="border border-gray-400 px-4 py-3 col-span-3 >Totali</td>
+            <td>${cart.reduce(
+              (s, item) => s + item.vote_average * item.qty,
+              0
+            )}</td>
+          </tr>
+          `;
+        }
+
+        list_html += `</table>`;
+
+        div_html.innerHTML = list_html;
+      }
+    </script>
+  </body>
+</html>

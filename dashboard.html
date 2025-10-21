@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Paneli</title>
+    <link rel="stylesheet" href="./src/output.css" />
+  </head>
+  <body>
+    <header></header>
+    <section>
+      <div id="user"></div>
+      <a href="index.html" id="logout">LogOut</a>
+    </section>
+    <script type="module">
+      import { navbar } from "./Componente/navbar.js";
+      var koka = document.querySelector("header");
+      koka.innerHTML = navbar();
+      const user = document.querySelector("#user");
+      const logout = document.querySelector("#logout");
+      const loggedIn =
+        localStorage.getItem("loggedIn") == null
+          ? false
+          : JSON.parse(localStorage.getItem("loggedIn"));
+
+      user.innerHTML = loggedIn !== false ? loggedIn.fullname : "";
+
+      logout.addEventListener("click", (event) => {
+        event.preventDefault();
+        localStorage.removeItem("isLoggedIn");
+        localStorage.removeItem("loggedIn");
+        alert(
+          "Te dhenat e juaj u fshin me sukses!Po ju kalojm ne faqen kryesore"
+        );
+        window.location.href = "http://127.0.0.1:5501/index.html";
+      });
+    </script>
+  </body>
+</html>
